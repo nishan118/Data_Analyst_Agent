@@ -1,0 +1,48 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color: #10243d;
+  background:
+    radial-gradient(circle at top left, rgba(45, 127, 249, 0.16), transparent 28%),
+    radial-gradient(circle at top right, rgba(142, 227, 207, 0.26), transparent 24%),
+    #f4f7fb;
+  font-family: "Manrope", system-ui, sans-serif;
+}
+
+body {
+  @apply m-0 min-h-screen bg-canvas text-ink antialiased;
+}
+
+#root {
+  @apply min-h-screen;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.glass-card {
+  @apply rounded-3xl border border-white/60 bg-white/80 shadow-soft backdrop-blur;
+}
+
+.subtle-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.65) transparent;
+}
+
+.subtle-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.subtle-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.subtle-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.65);
+  border-radius: 9999px;
+}

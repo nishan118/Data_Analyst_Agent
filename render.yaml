@@ -1,0 +1,52 @@
+services:
+  - type: web
+    name: data-analysis-agent
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    region: oregon
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    previews:
+      generation: off
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: data-analysis-agent-db
+          property: connectionString
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: BACKEND_PORT
+        value: "4000"
+      - key: PYTHON_SERVICE_URL
+        value: http://127.0.0.1:8000
+      - key: EPHEMERAL_STORAGE_MODE
+        value: "true"
+      - key: STORAGE_ROOT
+        value: /tmp/data-analysis-agent/storage
+      - key: UPLOADS_ROOT
+        value: /tmp/data-analysis-agent/storage/uploads
+      - key: DATASETS_ROOT
+        value: /tmp/data-analysis-agent/storage/datasets
+    buildFilter:
+      paths:
+        - .dockerignore
+        - Dockerfile
+        - docker/**
+        - render.yaml
+        - package.json
+        - package-lock.json
+        - backend/**
+        - frontend/**
+        - python-service/**
+        - scripts/**
+        - shared/**
+
+databases:
+  - name: data-analysis-agent-db
+    databaseName: data_analysis_agent
+    plan: free
+    region: oregon

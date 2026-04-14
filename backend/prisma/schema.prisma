@@ -1,0 +1,143 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum DatasetFileType {
+  csv
+  xlsx
+}
+
+enum DatasetStatus {
+  uploaded
+  processing
+  ready
+  error
+}
+
+enum SheetStatus {
+  pending
+  processing
+  ready
+  empty
+  unsupported
+  error
+}
+
+enum ChatRole {
+  user
+  assistant
+}
+
+enum AnswerType {
+  text
+  table
+  chart
+  mixed
+}
+
+model Dataset {
+  id                 String              @id
+  name               String
+  fileType           DatasetFileType
+  status             DatasetStatus
+  activeSheet        String?
+  rowCount           Int                 @default(0)
+  columnCount        Int                 @default(0)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  files              DatasetFile[]
+  sheets             DatasetSheet[]
+  dashboardArtifacts DashboardArtifact[]
+  chatSessions       ChatSession[]
+
+  @@index([createdAt(sort: Desc)])
+}
+
+model DatasetFile {
+  id               String   @id @default(cuid())
+  datasetId        String
+  originalFilename String
+  mimeType         String?
+  sizeBytes        Int
+  storagePath      String
+  createdAt        DateTime @default(now())
+  dataset          Dataset  @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+
+  @@index([datasetId])
+}
+
+model DatasetSheet {
+  id             String             @id @default(cuid())
+  datasetId      String
+  name           String
+  key            String
+  status         SheetStatus
+  rowCount       Int                @default(0)
+  columnCount    Int                @default(0)
+  message        String?
+  cleanedPath    String?
+  sampleRows     Json
+  cleaningReport Json
+  schemaProfile  Json
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  dataset        Dataset            @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+  dashboard      DashboardArtifact?
+  chatSessions   ChatSession[]
+
+  @@unique([datasetId, name])
+  @@unique([datasetId, key])
+  @@index([datasetId])
+}
+
+model DashboardArtifact {
+  id                 String       @id @default(cuid())
+  datasetId          String
+  sheetId            String       @unique
+  kpis               Json
+  charts             Json
+  insights           Json
+  suggestedQuestions Json
+  cleaningReport     Json
+  schemaProfile      Json
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+  dataset            Dataset      @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+  sheet              DatasetSheet @relation(fields: [sheetId], references: [id], onDelete: Cascade)
+
+  @@index([datasetId])
+}
+
+model ChatSession {
+  id        String        @id @default(cuid())
+  datasetId String
+  sheetId   String
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  dataset   Dataset       @relation(fields: [datasetId], references: [id], onDelete: Cascade)
+  sheet     DatasetSheet  @relation(fields: [sheetId], references: [id], onDelete: Cascade)
+  messages  ChatMessage[]
+
+  @@unique([datasetId, sheetId])
+  @@index([datasetId])
+}
+
+model ChatMessage {
+  id           String      @id @default(cuid())
+  chatSessionId String
+  role         ChatRole
+  content      String
+  answerType   AnswerType?
+  tableData    Json?
+  chartData    Json?
+  executedPlan Json?
+  createdAt    DateTime    @default(now())
+  chatSession  ChatSession @relation(fields: [chatSessionId], references: [id], onDelete: Cascade)
+
+  @@index([chatSessionId, createdAt])
+}

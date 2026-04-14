@@ -1,0 +1,27 @@
+{
+  "name": "data-analysis-agent-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "concurrently -n frontend,backend,python -c blue,green,yellow \"npm run dev --workspace frontend\" \"npm run dev --workspace backend\" \"python -m uvicorn app.main:app --reload --port 8000 --app-dir python-service\"",
+    "dev:frontend": "npm run dev --workspace frontend",
+    "dev:backend": "npm run dev --workspace backend",
+    "dev:python": "python -m uvicorn app.main:app --reload --port 8000 --app-dir python-service",
+    "db:generate": "node scripts/run-prisma.cjs generate --schema backend/prisma/schema.prisma",
+    "db:push:dev": "node scripts/run-prisma.cjs db push --schema backend/prisma/schema.prisma",
+    "db:migrate:dev": "node scripts/run-prisma.cjs migrate dev --schema backend/prisma/schema.prisma",
+    "db:migrate:deploy": "node scripts/run-prisma.cjs migrate deploy --schema backend/prisma/schema.prisma",
+    "db:migrate:status": "node scripts/run-prisma.cjs migrate status --schema backend/prisma/schema.prisma",
+    "db:deploy": "node scripts/run-prisma.cjs generate --schema backend/prisma/schema.prisma && node scripts/run-prisma.cjs migrate deploy --schema backend/prisma/schema.prisma",
+    "build": "npm run build --workspace frontend && npm run build --workspace backend",
+    "build:frontend": "npm run build --workspace frontend",
+    "build:backend": "npm run build --workspace backend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

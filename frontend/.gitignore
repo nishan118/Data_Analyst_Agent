@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.vite/
+
+.env.local
+.env.*.local
+.env.production
+
+*.tsbuildinfo
+
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
