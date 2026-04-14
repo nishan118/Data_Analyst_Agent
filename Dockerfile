@@ -3,8 +3,15 @@ FROM node:20-bookworm-slim AS build
 ENV NPM_CONFIG_AUDIT=false
 ENV NPM_CONFIG_FUND=false
 ENV NPM_CONFIG_UPDATE_NOTIFIER=false
+ENV DEBIAN_FRONTEND=noninteractive
 
 WORKDIR /app
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    openssl \
+  && rm -rf /var/lib/apt/lists/*
 
 COPY package.json package-lock.json ./
 COPY backend backend
@@ -30,6 +37,7 @@ ENV PIP_NO_CACHE_DIR=1
 ENV NPM_CONFIG_AUDIT=false
 ENV NPM_CONFIG_FUND=false
 ENV NPM_CONFIG_UPDATE_NOTIFIER=false
+ENV DEBIAN_FRONTEND=noninteractive
 ENV PATH=/opt/venv/bin:$PATH
 
 WORKDIR /app
@@ -39,6 +47,7 @@ RUN apt-get update \
     ca-certificates \
     gettext-base \
     nginx \
+    openssl \
     python3 \
     python3-pip \
     python3-venv \
